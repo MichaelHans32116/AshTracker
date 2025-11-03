@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ashera's Cozy Tracker ✨</title>
+  <style>
+    :root{
+      --bg:#fff7fb; --card:#ffffff; --muted:#6b6b6b; --text:#1b1b1b;
+      --accent:#ff9bb3; --accent-2:#cfe7ff; --glass:rgba(255,255,255,0.7);
+      --toast-success:#ffdde6; --toast-offline:#eef0f3; --toast-error:#ffd6cc;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;font-family: 'Poppins', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg, #fff7fb, #fff); color:var(--text);
+      display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence baseFrequency="0.6" numOctaves="2" seed="12"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.03"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>');
+      background-blend-mode:soft-light;
+    }
+    .wrap{width:100%;max-width:1100px}
+    header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+    .brand{display:flex;flex-direction:column}
+    h1{font-size:22px;margin:0;letter-spacing:0.2px}
+    .greet{font-size:13px;color:var(--muted)}
+    .tabs{display:flex;gap:10px;margin:12px 0}
+    .tab{padding:8px 12px;border-radius:999px;border:1px solid transparent;background:transparent;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,var(--accent),#ffd3e3);box-shadow:0 6px 18px rgba(255,155,179,0.12);font-weight:600}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .card{background:var(--card);border-radius:14px;padding:16px;border:1px solid rgba(11,11,11,0.04);box-shadow:0 8px 30px rgba(11,11,11,0.04);backdrop-filter: blur(6px);}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type="text"],textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:var(--text);font-size:14px}
+    textarea{min-height:76px;resize:vertical}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:none;background:transparent;color:var(--text);cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(255,155,179,0.12)}
+    .btn.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{display:flex;align-items:flex-start;justify-content:space-between;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.04);background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.95));}
+    .meta{display:flex;flex-direction:column;gap:6px}
+    .chip{padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(0,0,0,0.06);background:var(--glass);}
+    .muted{color:var(--muted);font-size:13px}
+    .right-col{display:flex;flex-direction:column;gap:12px}
+    .small{font-size:12px;padding:6px 8px;border-radius:8px}
+    .crush-card{background: linear-gradient(180deg, #fff8fb, #fff); border-radius:12px;padding:12px;border:1px dashed rgba(255,155,179,0.4)}
+    .profile-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fff);box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    .avatar{width:88px;height:88px;border-radius:999px;background:linear-gradient(180deg,#f7f7f7,#eee);display:flex;align-items:center;justify-content:center;font-size:32px;color:#ccc;border:4px solid rgba(255,255,255,0.6);transition: box-shadow .25s ease, transform .15s ease;}
+    .avatar.glow{box-shadow:0 6px 18px rgba(255,155,179,0.35); transform: translateY(-2px); border-color: rgba(255,155,179,0.55);}
+    .avatar img{width:100%;height:100%;object-fit:cover;border-radius:999px;display:block}
+    footer{margin-top:12px;color:var(--muted);font-size:12px}
+    /* Toasts (stack bottom-right) */
+    .toast-wrap{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:9999}
+    .toast{min-width:220px;max-width:320px;padding:10px 12px;border-radius:12px;box-shadow:0 10px 30px rgba(20,20,20,0.12);backdrop-filter: blur(6px);display:flex;gap:10px;align-items:center;opacity:0;transform:translateY(8px);transition:opacity .25s ease, transform .25s ease}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .t-emoji{font-size:18px}
+    .t-text{flex:1;font-size:13px}
+    /* Custom Confirmation Modal */
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9998; animation: fadeIn .25s ease;
+    }
+    .confirm-box {
+      background: var(--card); border-radius: 14px; padding: 20px;
+      max-width: 320px; width: 90%; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      animation: popIn .25s ease;
+    }
+    .confirm-box h3 { margin: 0 0 10px; font-size: 18px; }
+    .confirm-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes popIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+
+    @media (max-width:980px){.grid{grid-template-columns:1fr} .right-col{order:2}}
+    @media (max-width:520px){body{padding:12px} h1{font-size:20px} .avatar{width:72px;height:72px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>🌸 Ashera's Cozy Tracker</h1>
+        <div class="greet">Welcome, <strong>Master Ashera 💖</strong></div>
+      </div>
+      <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end">
+        <div class="greet">Keep it cute — keep it cozy ✨</div>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="manga">📚 Manga Progress</button>
+      <button class="tab" data-tab="theories">💭 Crush Theories</button>
+    </div>
+
+    <div class="grid">
+      <!-- MAIN AREA -->
+      <main class="card" id="mainCard">
+        <!-- Manga Section -->
+        <section id="mangaSection">
+          <h2 style="margin:0">📚 Manga Progress</h2>
+          <p class="muted">Track what you're reading — quick and cozy.</p>
+
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <input id="m_title" type="text" placeholder="Manga title — e.g. Chainsaw Man" style="flex:1" />
+            <input id="m_chapter" type="text" placeholder="Chapter / Vol — e.g. Ch. 120" style="width:140px" />
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+            <select id="m_status" style="width:160px">
+              <option value="reading">Reading</option>
+              <option value="completed">Completed</option>
+              <option value="on-hold">On hold</option>
+              <option value="planning">Planning</option>
+            </select>
+
+            <select id="m_category" style="width:220px">
+              <option value="general">general</option>
+              <option value="theories">theories</option>
+            </select>
+
+            <button class="btn primary" id="m_save">Save</button>
+            <button class="btn ghost" id="m_clear">Clear</button>
+          </div>
+
+          <label style="margin-top:10px">Notes</label>
+          <textarea id="m_notes" placeholder="Short notes... e.g. cliffhanger at the end"></textarea>
+
+          <hr style="margin:16px 0;border:none;border-top:1px solid rgba(0,0,0,0.04)" />
+
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <label class="muted">Filter</label>
+              <select id="m_filter" class="small">
+                <option value="all">All statuses</option>
+                <option value="reading">Reading</option>
+                <option value="completed">Completed</option>
+                <option value="on-hold">On hold</option>
+                <option value="planning">Planning</option>
+              </select>
+            </div>
+            <div>
+              <button class="btn" id="m_export">Export</button>
+              <button class="btn" id="m_import">Import</button>
+              <input type="file" id="m_file" accept="application/json" style="display:none" />
+            </div>
+          </div>
+
+          <div id="m_list" class="list" style="margin-top:12px;max-height:48vh;overflow:auto;padding-right:6px"></div>
+        </section>
+
+        <!-- Theories Section (hidden by tab) -->
+        <section id="theoriesSection" style="display:none">
+          <h2 style="margin:0">💭 Crush Theories</h2>
+          <p class="muted">Write down theories about crushes — default crush is <strong>Carlos Aluino</strong>.</p>
+
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+            <input id="crush_name_input" type="text" placeholder="Add / select crush name — e.g. Carlos Aluino" style="flex:1" />
+            <button class="btn primary" id="add_crush_btn">➕ Add Crush</button>
+          </div>
+
+          <div id="crushs_container" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
+        </section>
+      </main>
+
+      <!-- RIGHT COLUMN -->
+      <aside class="right-col">
+        <div class="card crush-card">
+          <h3 style="margin:0">Quick Tips ✨</h3>
+          <p class="muted" style="margin-top:6px">Use the Manga section for reading progress. If something is a theory related to feelings (crush), create it under Crush Theories so it stays separate and cute.</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0">About sync</h3>
+          <p class="muted" style="margin-top:6px">This app saves locally in your browser. For convenience, it can also sync to a Supabase project, but photo uploads are now stored locally to work offline.</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0">Profiles</h3>
+          <p class="muted" style="margin-top:8px">Ashera & Carlos — upload a profile photo and it will be saved locally in your browser.</p>
+
+          <div id="profiles_stack" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+            <!-- Profile cards will be injected here -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- toast stack -->
+  <div class="toast-wrap" id="toast_wrap"></div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+    // ------------------ Supabase Credentials (optional, for data sync) ------------------
+    const SUPABASE_URL = 'https://ymdbgtabfmpwdtvbwalk.supabase.co'
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZGJndGFiZm1wd2R0dmJ3YWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIxNTA1NzUsImV4cCI6MjA3NzcyNjU3NX0.D8fAkwcNUDmMnkYgfxWcnnf8W9shx3A7euVujQqiZUI'
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+    // ------------------ Local storage keys ------------------
+    const M_KEY = 'ashera_manga_v1'
+    const C_KEY = 'ashera_crush_v1'
+    const P_KEY = 'ashera_profiles_v1'
+
+    // ------------------ DOM Elements ------------------
+    const m_title = document.getElementById('m_title'), m_chapter = document.getElementById('m_chapter'),
+          m_status = document.getElementById('m_status'), m_category = document.getElementById('m_category'),
+          m_notes = document.getElementById('m_notes'), m_save = document.getElementById('m_save'),
+          m_clear = document.getElementById('m_clear'), m_list = document.getElementById('m_list'),
+          m_filter = document.getElementById('m_filter'), m_export = document.getElementById('m_export'),
+          m_import = document.getElementById('m_import'), m_file = document.getElementById('m_file');
+
+    const crush_name_input = document.getElementById('crush_name_input'),
+          add_crush_btn = document.getElementById('add_crush_btn'),
+          crushs_container = document.getElementById('crushs_container');
+
+    const tabs = document.querySelectorAll('.tab'), mangaSection = document.getElementById('mangaSection'),
+          theoriesSection = document.getElementById('theoriesSection');
+
+    // ------------------ App Logic ------------------
+
+    // Tabs
+    tabs.forEach(t=> t.addEventListener('click', ()=>{
+      tabs.forEach(x=>x.classList.remove('active'))
+      t.classList.add('active')
+      if(t.dataset.tab === 'manga'){ mangaSection.style.display='block'; theoriesSection.style.display='none' }
+      else { mangaSection.style.display='none'; theoriesSection.style.display='block' }
+    }))
+
+    // helpers
+    function uuid(){ return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString() }
+    function readLocal(key){ try{ return JSON.parse(localStorage.getItem(key)||'[]') }catch(e){ return [] }}
+    function writeLocal(key,data){ localStorage.setItem(key, JSON.stringify(data)) }
+    function escapeHtml(s){ if(!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+
+    // ---------- Manga CRUD ----------
+    async function fetchManga(){
+      try{
+        const { data, error } = await supabase.from('manga_progress').select('*').order('created_at', { ascending: false })
+        if(error) throw error
+        writeLocal(M_KEY, data)
+        showToast('🌸 Synced manga from Supabase', 'success')
+        return data
+      }catch(e){
+        console.warn('Supabase manga fetch failed, using local', e)
+        showToast('☁️ Using local manga data (offline)', 'offline')
+        return readLocal(M_KEY)
+      }
+    }
+
+    async function addManga(entry){
+      entry.id = entry.id || uuid(); entry.created_at = new Date().toISOString()
+      try{
+        const { data, error } = await supabase.from('manga_progress').insert([entry]).select()
+        if(error) throw error
+        showToast('🌸 Saved to Supabase successfully!', 'success')
+        return data[0]
+      }catch(e){
+        const arr = readLocal(M_KEY); arr.unshift(entry); writeLocal(M_KEY, arr)
+        showToast('☁️ Saved locally (offline)', 'offline')
+        return entry
+      }
+    }
+
+    async function removeManga(id){
+      try{
+        const { error } = await supabase.from('manga_progress').delete().eq('id', id)
+        if(error) throw error
+        showToast('🌸 Removed from Supabase', 'success')
+      }catch(e){
+        const arr = readLocal(M_KEY).filter(x=>x.id!==id); writeLocal(M_KEY, arr)
+        showToast('☁️ Removed locally', 'offline')
+      }
+    }
+
+    // ---------- Crush CRUD ----------
+    async function fetchCrushes(){
+      try{
+        const { data, error } = await supabase.from('crush_theories').select('*').order('created_at', { ascending:false })
+        if(error) throw error
+        writeLocal(C_KEY, data)
+        showToast('🌸 Synced theories from Supabase', 'success')
+        return data
+      }catch(e){
+        console.warn('Supabase crush fetch failed, using local', e)
+        showToast('☁️ Using local theories (offline)', 'offline')
+        return readLocal(C_KEY)
+      }
+    }
+
+    async function addCrushTheory(item){
+      item.id = item.id || uuid(); item.created_at = new Date().toISOString()
+      try{
+        const { data, error } = await supabase.from('crush_theories').insert([item]).select()
+        if(error) throw error
+        showToast('🌸 Theory saved to Supabase', 'success')
+        return data[0]
+      }catch(e){
+        const arr = readLocal(C_KEY); arr.unshift(item); writeLocal(C_KEY, arr)
+        showToast('☁️ Theory saved locally', 'offline')
+        return item
+      }
+    }
+
+    async function deleteCrush(id){
+      try{
+        const { error } = await supabase.from('crush_theories').delete().eq('id', id)
+        if(error) throw error
+        showToast('🌸 Theory removed from Supabase', 'success')
+      }catch(e){
+        const arr = readLocal(C_KEY).filter(x=>x.id!==id); writeLocal(C_KEY, arr)
+        showToast('☁️ Theory removed locally', 'offline')
+      }
+    }
+    
+    // UI renderers
+    async function renderManga(){
+      const items = await fetchManga()
+      const filter = m_filter.value
+      m_list.innerHTML = ''
+      const filtered = items.filter(it => filter==='all' ? true : it.status===filter)
+      if(filtered.length===0) { m_list.innerHTML = '<div class="muted">No manga yet — add one above ✨</div>'; return }
+      filtered.forEach(it=>{
+        const el = document.createElement('div'); el.className='item'
+        el.innerHTML = `
+          <div class="meta">
+            <div style="display:flex;gap:8px;align-items:center">
+              <strong>${escapeHtml(it.title)}</strong>
+              <div class="chip">${escapeHtml(it.chapter||'')}</div>
+            </div>
+            <div class="muted">${escapeHtml(it.status)} • ${escapeHtml(it.category||'')}</div>
+            <div class="muted" style="margin-top:6px">${escapeHtml(it.notes||'')}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn small del-btn">Delete</button>
+          </div>
+        `
+        el.querySelector('.del-btn').onclick = async () => {
+          if (await showConfirm('Are you sure you want to delete this manga entry?')) {
+            await removeManga(it.id);
+            await renderManga();
+          }
+        }
+        m_list.appendChild(el)
+      })
+    }
+
+    async function renderCrushs(){
+      const items = await fetchCrushes()
+      const groups = {}
+      items.forEach(it=>{ groups[it.crush_name] = groups[it.crush_name] || []; groups[it.crush_name].push(it) })
+      crushs_container.innerHTML = ''
+      if(!groups['Carlos Aluino']) groups['Carlos Aluino'] = []
+      Object.keys(groups).forEach(name=>{
+        const box = document.createElement('div'); box.className='card'
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:8px">
+              <strong>💖 ${escapeHtml(name)}</strong>
+              <div class="muted" style="font-size:12px">${groups[name].length} theories</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input type="text" placeholder='Short theory title — e.g. "mag-selos siya"' style="flex:1" class="theory-input">
+            <input type="text" placeholder="Notes (optional)" style="width:160px" class="note-input">
+            <button class="btn primary add-btn">Add</button>
+          </div>
+          <div class="theory-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+        `
+        const listEl = box.querySelector('.theory-list')
+        groups[name].forEach(th=>{
+          const r = document.createElement('div'); r.className='item'
+          r.innerHTML = `
+            <div style="flex:1">
+              <strong>${escapeHtml(th.theory)}</strong>
+              <div class="muted" style="margin-top:6px">${escapeHtml(th.notes||'')}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <button class="btn small del-btn">Delete</button>
+            </div>
+          `
+          r.querySelector('.del-btn').onclick = async () => {
+            if (await showConfirm('Are you sure you want to delete this crush theory?')) {
+              await deleteCrush(th.id);
+              await renderCrushs();
+            }
+          }
+          listEl.appendChild(r)
+        })
+
+        box.querySelector('.add-btn').onclick = async () => {
+          const input = box.querySelector('.theory-input');
+          const note = box.querySelector('.note-input');
+          const t = input.value.trim(); const n = note.value.trim();
+          if(!t){ showToast('Please add a short theory title', 'error'); return }
+          await addCrushTheory({ crush_name: name, theory: t, notes: n })
+          input.value=''; note.value=''; await renderCrushs();
+        }
+        crushs_container.appendChild(box)
+      })
+    }
+    
+    async function renderProfiles(){
+      let profiles = readLocal(P_KEY);
+      if (profiles.length === 0) {
+        profiles = [
+            { name: 'Ashera', age: 19, school: 'University of the Philippines Los Baños (UPLB)', course: 'BS Mathematics', photo_url: 'ash.jpg' },
+            { name: 'Carlos Aluino', age: 18, school: 'University of the Philippines Los Baños (UPLB)', course: 'BS Mathematics', photo_url: null }
+        ];
+        writeLocal(P_KEY, profiles);
+      }
+
+      const container = document.getElementById('profiles_stack')
+      container.innerHTML = ''
+      profiles.forEach(p => {
+        const card = document.createElement('div'); card.className='profile-card'
+        
+        const avatar = document.createElement('div'); avatar.className='avatar'
+        if(p.photo_url){ avatar.innerHTML = `<img src="${escapeHtml(p.photo_url)}" alt="${escapeHtml(p.name)}">`; avatar.classList.add('glow') }
+        else { avatar.innerHTML = `<div style="text-align:center;color:#e9cbd6">👤</div>` }
+
+        const uploadBtn = document.createElement('button'); uploadBtn.className='btn primary'; uploadBtn.textContent='🌸 Upload Photo'
+        const fileInput = document.createElement('input'); fileInput.type='file'; fileInput.accept='image/*'; fileInput.style.display='none'
+        
+        uploadBtn.onclick = () => fileInput.click()
+        fileInput.onchange = (e) => {
+            const file = e.target.files?.[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const dataUrl = event.target.result;
+                const currentProfiles = readLocal(P_KEY);
+                const profileToUpdate = currentProfiles.find(prof => prof.name === p.name);
+                if (profileToUpdate) {
+                    profileToUpdate.photo_url = dataUrl;
+                    writeLocal(P_KEY, currentProfiles);
+                    showToast('🌸 Photo saved locally!', 'success');
+                    renderProfiles(); // Re-render to show the new photo
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        card.innerHTML = `
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            ${avatar.outerHTML}
+            ${uploadBtn.outerHTML}
+            ${fileInput.outerHTML}
+          </div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px">
+              <strong>${escapeHtml(p.name)}</strong>
+              <div class="muted">${escapeHtml(p.age)} yrs</div>
+            </div>
+            <div class="muted" style="margin-top:6px">
+              🎓 ${escapeHtml(p.course)}<br>🏫 ${escapeHtml(p.school)}
+            </div>
+          </div>
+        `;
+        
+        // Re-attach event listeners because we used innerHTML
+        card.querySelector('.btn.primary').onclick = () => card.querySelector('input[type=file]').click();
+        card.querySelector('input[type=file]').onchange = fileInput.onchange;
+
+        container.appendChild(card)
+      });
+    }
+
+    // ------------------ Events ------------------
+    m_save.addEventListener('click', async ()=>{
+      const entry = { title: m_title.value.trim(), chapter: m_chapter.value.trim(), status: m_status.value, category: m_category.value, notes: m_notes.value.trim() }
+      if(!entry.title) { showToast('Please add a manga title', 'error'); return }
+      await addManga(entry)
+      m_title.value=''; m_chapter.value=''; m_notes.value=''
+      await renderManga()
+    })
+
+    m_clear.addEventListener('click', ()=>{ m_title.value=''; m_chapter.value=''; m_notes.value='' })
+    m_filter.addEventListener('change', renderManga)
+
+    m_export.addEventListener('click', ()=>{
+      const data = readLocal(M_KEY); const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob)
+      const a = document.createElement('a'); a.href = url; a.download='manga_export.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)
+    })
+    m_import.addEventListener('click', ()=> m_file.click())
+    m_file.addEventListener('change', (e)=>{
+      const f = e.target.files?.[0]; if(!f) return; const r = new FileReader(); r.onload = ev=>{ try{ const data = JSON.parse(ev.target.result); writeLocal(M_KEY,data); renderManga(); showToast('Imported successfully!', 'success') }catch(err){ showToast('Invalid JSON file', 'error') } }; r.readAsText(f)
+    })
+
+    add_crush_btn.addEventListener('click', async ()=>{
+      const name = crush_name_input.value.trim() || 'Carlos Aluino'
+      crush_name_input.value=''
+      if (await showConfirm(`Create a new crush entry for "${name}"? This will add a placeholder theory.`)) {
+        await addCrushTheory({ crush_name: name, theory: '(new crush)', notes: 'edit or remove this placeholder' })
+        await renderCrushs()
+      }
+    })
+
+    // -------------- UI Systems (Toasts & Modals) --------------
+    const toastWrap = document.getElementById('toast_wrap')
+    function showToast(text, type='success', timeout=3000){
+      const t = document.createElement('div'); t.className='toast'
+      const emoji = type==='success' ? '🌸' : type==='offline' ? '☁️' : '⚠️';
+      const bg = type==='success' ? 'var(--toast-success)' : type==='offline' ? 'var(--toast-offline)' : 'var(--toast-error)';
+      const color = type==='success' ? '#3c1220' : type==='offline' ? '#222' : '#3c120d';
+      t.style.background = `linear-gradient(90deg, ${bg}, ${bg}e0)`;
+      t.style.color = color;
+      t.innerHTML = `<div class="t-emoji">${emoji}</div><div class="t-text">${escapeHtml(text)}</div>`;
+      toastWrap.appendChild(t)
+      requestAnimationFrame(()=> t.classList.add('show'))
+      setTimeout(()=>{
+        t.classList.remove('show')
+        setTimeout(()=> t.remove(), 300)
+      }, timeout)
+    }
+
+    function showConfirm(message) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement('div');
+        overlay.className = 'confirm-overlay';
+        overlay.innerHTML = `
+          <div class="confirm-box">
+            <h3>🌸 Are you sure?</h3>
+            <p class="muted">${escapeHtml(message)}</p>
+            <div class="confirm-buttons">
+              <button class="btn primary">Yes, Confirm</button>
+              <button class="btn ghost">Cancel</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        const [yesBtn, noBtn] = overlay.querySelectorAll('button');
+        yesBtn.onclick = () => { overlay.remove(); resolve(true); };
+        noBtn.onclick = () => { overlay.remove(); resolve(false); };
+      });
+    }
+
+    // ---------- Startup ----------
+    (async function init(){
+      await renderManga()
+      await renderCrushs()
+      await renderProfiles()
+    })()
+
+  </script>
+</body>
+</html>```
